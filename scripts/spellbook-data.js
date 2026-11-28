@@ -91,6 +91,17 @@ export function cleanDescription(html) {
   return s;
 }
 
+/**
+ * The text to print for a spell: its short description, unless that is only D35E's pointer to the compendium spell
+ * (@LinkedDescription[...], which D35E shows as the full description) or has no words; then the full description.
+ */
+function spellText(sys) {
+  const short = String(sys.shortDescription ?? "").replace(/@LinkedDescription\[[^\]]*\](\{[^}]*\})?/g, "");
+  const words = (h) => String(h).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").trim();
+  const shortText = cleanDescription(short);
+  return words(shortText) ? shortText : cleanDescription(sys.description?.value || "");
+}
+
 /** "Sor/Wiz 3, Fire 4" from D35E's learnedAt (class and domain lists of [name, level]). */
 function levelLine(sys, fallbackLevel, bookName) {
   const parts = [];
@@ -249,7 +260,7 @@ export function buildSpellbookData(actor, { rollData = null, t = s => s } = {}) 
         school: school ? `${school}${s.subschool ? ` (${s.subschool})` : ""}${descriptors.length ? ` [${descriptors.join(", ")}]` : ""}` : "",
         lines, domain: !!(s.domain || s.isDomain || s.preparation?.domain),
         prepared: !psionic && prepared ? prepared : 0,
-        description: cleanDescription(s.shortDescription || s.description?.value || "")
+        description: spellText(s)
       };
     }).sort((a, z) => a.level - z.level || a.name.localeCompare(z.name));
 

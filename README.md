@@ -106,6 +106,9 @@ Blank boxes (deflection, magic and temporary save modifiers, eyes, hair, extra w
   column gets a "Level N (continued)" title. Long lists start on a fresh page when that uses no more paper.
 
 ## Changelog
+### 1.11.2.1
+- **Spellbook:** a spell whose short description is only D35E's link to the compendium spell (or has no words) prints its full description instead of a blank.
+- Ships Axecleft's Tools 9.75: no more `InteractionLayer` deprecation warning at Foundry startup. Reported by Gilgalad.
 ### 1.11.2.0
 - **One link installs the whole suite.** Every Axecleft module now recommends all the others (Gemstones, Armory, Curios, Traps, Adventurers and Minions, Hoard Editor, Printable Sheets, VooDoo and the Tools Suite manager), so installing any one of them offers to install the rest.
 - Ships Axecleft's Tools 9.74: **Help on hover**. In a window that has a tour, turn on **Help on hover** in its title bar's **Help** button and rest the mouse on a part of the window to see that part's tour text.

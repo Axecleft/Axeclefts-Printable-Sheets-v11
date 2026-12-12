@@ -6,7 +6,7 @@
 import { buildSheetData } from "./sheet-data.js";
 import { buildStatBlock } from "./monster-data.js";
 import { buildSpellbookData, hasSpells } from "./spellbook-data.js";
-import { t as tx, MODULE_ID } from "./i18n.js";
+import { t as tx, menuLabel, MODULE_ID } from "./i18n.js";
 import { kindOf, buildShopData, buildLootData, buildHoardData, buildTrapData, companionData, companionBoxHTML } from "./special-data.js";
 
 const LAYOUTS = {
@@ -128,13 +128,13 @@ Hooks.on("getHeaderControlsApplicationV2", (app, controls) => {
 // characters and other NPCs every layout.
 function contextEntries() {
   const own = Object.entries(SPECIAL).map(([key, L]) => ({
-    name: tx("Print: {layout}", { layout: tx(L.label) }),
+    name: menuLabel(() => tx("Print: {layout}", { layout: tx(L.label) }), `print.special.${key}`),
     icon: '<i class="fas fa-print"></i>',
     condition: li => { const a = actorFromLi(li); return L.any ? !!a && L.any(a) : kindOf(a) === key; },
     callback: li => printActor(actorFromLi(li), key)
   }));
   const plain = Object.entries(LAYOUTS).map(([key, L]) => ({
-    name: tx("Print: {layout}", { layout: tx(L.label) }),
+    name: menuLabel(() => tx("Print: {layout}", { layout: tx(L.label) }), `print.layout.${key}`),
     icon: '<i class="fas fa-print"></i>',
     condition: li => { const a = actorFromLi(li); return !!a && a.type !== "trap" && [null, "companion"].includes(kindOf(a)); },
     callback: li => printActor(actorFromLi(li), key)

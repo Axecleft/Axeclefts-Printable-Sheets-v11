@@ -1,5 +1,7 @@
 # Axecleft's Printable Sheets (v1.11.2.0, Foundry 11)
 
+> **Maintenance only:** This is the Foundry v11 / D35E 2.4.3 version. It gets bug fixes but no new features. New development happens in the Foundry v14 / D35E 3.2 version.
+
 Prints a 3.5 SRD (D35E) character, NPC or monster on paper, in one of three layouts:
 
 * **Classic 3.5 sheet** (default): follows the layout of the 3.5 edition character sheet, with three pages
@@ -106,6 +108,9 @@ Blank boxes (deflection, magic and temporary save modifiers, eyes, hair, extra w
   column gets a "Level N (continued)" title. Long lists start on a fresh page when that uses no more paper.
 
 ## Changelog
+### 1.11.2.3
+- **Layouts from other modules:** another module can add its own character sheet layout, through the `axeclefts-printable-sheets.registerLayouts` hook or the API's `registerLayout`. It's offered in the settings and the Actors sidebar menu beside the built-in layouts. A layout's CSS can be a list of files.
+- **Maintenance only.** This is the Foundry v11 / D35E 2.4.3 version. It gets bug fixes but no new features; new development happens in the Foundry v14 / D35E 3.2 version.
 ### 1.11.2.1
 - **Spellbook:** a spell whose short description is only D35E's link to the compendium spell (or has no words) prints its full description instead of a blank.
 - Ships Axecleft's Tools 9.75: no more `InteractionLayer` deprecation warning at Foundry startup. Reported by Gilgalad.

@@ -28,6 +28,17 @@ const SPECIAL = {
     doc: actor => buildSpellbookData(actor), any: hasSpells }
 };
 const layoutOf = key => LAYOUTS[key] ?? SPECIAL[key] ?? LAYOUTS.classic;
+
+/**
+ * Another module adds a character layout: registerLayout("key", { label, template, css (a path or a list of paths),
+ * doc: async (actor, opts) => data for the template }). It is offered in the settings and the Actors sidebar menu like
+ * the built-in ones. Modules register during the "axeclefts-printable-sheets.registerLayouts" hook (fired in init,
+ * before the settings exist), or later through the API.
+ */
+function registerLayout(key, def) {
+  if (!key || !def?.template || !def?.doc) return console.warn(`${MODULE_ID} | registerLayout: a layout needs a key, a template and doc()`, key);
+  LAYOUTS[key] = { ...def, external: true };
+}
 const defaultLayout = actor => kindOf(actor) ?? game.settings.get(MODULE_ID, actor?.type === "npc" ? "npcLayout" : "layout");
 
 const renderTpl = (path, data) =>
@@ -77,7 +88,8 @@ export async function printTraps(actors, { title = "" } = {}) {
 async function printHTML(name, L, data) {
   let frame;
   try {
-    const [body, css] = await Promise.all([renderTpl(L.template, data), fetch(absolute(L.css)).then(r => r.text())]);
+    const [body, ...cssParts] = await Promise.all([renderTpl(L.template, data), ...[].concat(L.css ?? []).map(c => fetch(absolute(c)).then(r => r.text()))]);
+    const css = cssParts.join("\n");
     const title = foundry.utils.escapeHTML?.(name) ?? name;
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>`
       + `<style>${css}</style></head><body>${body}</body></html>`;
@@ -151,6 +163,8 @@ Hooks.on("getActorContextOptions", (_app, options) => options.push(...contextEnt
 Hooks.on("getActorDirectoryEntryContext", (_html, options) => options.push(...contextEntries()));
 
 Hooks.once("init", () => {
+  // Other modules' layouts, before the settings list the choices
+  try { Hooks.callAll(`${MODULE_ID}.registerLayouts`, registerLayout); } catch (err) { console.error(`${MODULE_ID} |`, err); }
   // {{axpT "English text" name=value}} in the templates: the text in the world's language ({{{axpT …}}} for texts holding <br>)
   Handlebars.registerHelper("axpT", (text, options) => tx(text, options?.hash));
   game.settings.register(MODULE_ID, "layout", {
@@ -168,5 +182,5 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
-  game.modules.get(MODULE_ID).api = { printActor, printTraps, kindOf, printSpellbook: actor => printActor(actor, "spellbook"), layouts: [...Object.keys(LAYOUTS), ...Object.keys(SPECIAL)] };
+  game.modules.get(MODULE_ID).api = { printActor, printTraps, kindOf, registerLayout, printSpellbook: actor => printActor(actor, "spellbook"), layouts: [...Object.keys(LAYOUTS), ...Object.keys(SPECIAL)] };
 });
